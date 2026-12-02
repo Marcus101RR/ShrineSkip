@@ -1,0 +1,9 @@
+# Built mod and release zips (attached to GitHub releases instead)
+build/
+dist/
+# Game data extracted from your own install: never commit
+extracted/
+# Unrelated cheat / memory tools
+cheats/
+tools/memscan.py
+__pycache__/
