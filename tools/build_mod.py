@@ -35,12 +35,18 @@ def main():
         if mode == "noop": return
         path = "RSDB/GameAnalyzedEventInfo.Product.143.rstbl.byml.zs"
         orig = zstd.ZstdDecompressor(dict_data=ds["zs.zsdic"]).decompress(X.read_raw(fh, idx[path]), max_output_size=1 << 28)
-        a, b = os.path.join(tmp, "info.byml"), os.path.join(tmp, "info.patched.byml")
+        a = os.path.join(tmp, "info.byml")
         open(a, "wb").write(orig)
-        subprocess.run([sys.executable, "-P", os.path.join(HERE, "patch_event_info.py"), a, b,
-                        "DmF_SY_SmallDungeon1Open", "GetPouchContent", "OpenActionGuideScreen"], check=True)
-        # (transitive: GetPouchContent calls OpenActionGuideScreen; the goal scene lists both)
-        patched = open(b, "rb").read()
+        # The list must be transitive: GetPouchContent calls OpenActionGuideScreen, which calls Common (the goal scene
+        # lists all three). DmF_SY_SmallDungeon1Open already lists Common.
+        # Dm_SY_0025 (returning a crystal to its altar) runs DmF_SY_SmallDungeon1Open<Parts_PostSequence>, which
+        # holds the second hook, so it needs the same sub flows preloaded, Common included, or the event stalls.
+        for event in ("DmF_SY_SmallDungeon1Open", "Dm_SY_0025"):
+            b = a + "." + event
+            subprocess.run([sys.executable, "-P", os.path.join(HERE, "patch_event_info.py"), a, b,
+                            event, "Common", "GetPouchContent", "OpenActionGuideScreen"], check=True)
+            a = b
+        patched = open(a, "rb").read()
         comp = zstd.ZstdCompressor(level=19, dict_data=ds["zs.zsdic"]).compress(patched)
         assert zstd.ZstdDecompressor(dict_data=ds["zs.zsdic"]).decompress(comp) == patched
         dst = os.path.join(out, "romfs", path); os.makedirs(os.path.dirname(dst), exist_ok=True)

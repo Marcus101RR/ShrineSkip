@@ -9,7 +9,10 @@ in to collect its chests, and anything you skipped stays there.
 
 ## Download
 
-Get `ShrineSkip-v1.0.zip` from the [Releases](https://github.com/Marcus101RR/ShrineSkip/releases) page.
+Get `ShrineSkip-v1.1.zip` from the [Releases](https://github.com/Marcus101RR/ShrineSkip/releases) page.
+
+**Updating from v1.0:** replace the `mods\ShrineSkip` folder with the new one. v1.0 freezes the game when you return
+a crystal to a crystal shrine; v1.1 fixes that.
 
 ## Requirements
 
@@ -43,8 +46,12 @@ registers, before the game autosaves:
      story scenes.
 3. **Light of Blessing.** You receive one, with the usual "You got…" screen.
 
-`RSDB/GameAnalyzedEventInfo` lists the extra flowcharts the scene now uses (`GetPouchContent`,
-`OpenActionGuideScreen`). Without that, the activation scene doesn't start.
+**Crystal shrines** get the same steps: returning the crystal to its altar runs the end of the activation scene
+(`Parts_PostSequence`), so the shrine opens, is marked complete and gives its Light of Blessing.
+
+`RSDB/GameAnalyzedEventInfo` lists the extra flowcharts these scenes now use (`GetPouchContent`,
+`OpenActionGuideScreen` and `Common`), for both the activation scene and the crystal scene (`Dm_SY_0025`). Without
+that, the scene doesn't start and the game is stuck.
 
 ## Good to know
 
@@ -53,8 +60,6 @@ registers, before the game autosaves:
 - **The Great Sky Island tutorial is protected twice:** the mod is off until the first three tutorial shrines are
   cleared, and the four tutorial shrines are always left alone. This was checked in the patched files, not in a
   playthrough.
-- **Crystal shrines** (opened by bringing a crystal) use other scenes, so this mod probably doesn't affect them.
-  Not tested.
 - **Conflicts:** this mod replaces `Event/EventFlow/DmF_SY_SmallDungeon1Open(.101).bfevfl.zs` and
   `RSDB/GameAnalyzedEventInfo.Product.143.rstbl.byml.zs`. Any other mod that ships one of these files will
   conflict; whichever is higher in the load order wins.
@@ -65,8 +70,14 @@ registers, before the game autosaves:
   Blessing, and the shrine shows as complete. In the save, only `DungeonState.Dungeon048` changed, from `Appear` to
   `Clear`.
 - With the activation scene skipped: same result.
-- **Not yet tested in play:** the tutorial checks, the scene's second activation path (`Parts_PostSequence`), and
-  crystal shrines.
+- A crystal shrine (v1.1): returning the crystal plays the scene, opens the shrine and gives the Light of Blessing.
+- **Not yet tested in play:** the tutorial checks.
+
+## Changes
+
+- **v1.1:** fixes a freeze when returning a crystal to a crystal shrine. The crystal scene now preloads the
+  flowcharts the Light of Blessing step needs. The event flow files are the same as v1.0.
+- **v1.0:** first release.
 
 Bug reports are welcome in [Issues](https://github.com/Marcus101RR/ShrineSkip/issues). Please include your
 `logs\totk.log`.

@@ -57,7 +57,9 @@ python -P tools\evfl_dump.py extracted\dec\Event\EventFlow\DmF_SY_SmallDungeon1O
   the gate's `DungeonIndexStr` is `DungeonNNN`.
 - **Sub flows to other flowcharts:** the event's `SubFlowList` in `RSDB/GameAnalyzedEventInfo.Product.143` must
   name every flowchart reachable through them, including indirect ones (`GetPouchContent` calls
-  `OpenActionGuideScreen`). Otherwise the event doesn't start.
+  `OpenActionGuideScreen`, which calls `Common`). Otherwise the event doesn't start. This also applies to events
+  that call into the patched flowchart: `Dm_SY_0025` (returning a crystal) runs
+  `DmF_SY_SmallDungeon1Open<Parts_PostSequence>`, so its row needs the same names (v1.1).
 - **Resource size table:** the recomp raises its entries for mod files that grew. Other platforms need the table
   edited by hand.
 - **The tutorial flag:** `FirstIsland_IsClearAllSmallDungeon` (BoolExp) is `Dungeon060`, `061` and `062` all
